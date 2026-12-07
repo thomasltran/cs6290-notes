@@ -109,6 +109,8 @@ Hazards are caused by both the program and the pipeline.
 
 <img src="./png/Lesson3Notes-image-10.png" alt="alt text" width="600" />
 
+- div in read, add has written r1
+
 ## Handling of Hazards
 
 First step to handling hazards: Detect only those dependencies that will cause hazards.
@@ -141,7 +143,7 @@ Every pipeline should be achieving the required CPI, it is different for every p
 
 When more stages are added to a pipeline:
 
-More CPI
+Increased CPI from more hazards and deeper penalties
 1. There are more hazards introduced into the pipeline.
 2. The penalty for hazards increases.
 but cycle time can decrease...

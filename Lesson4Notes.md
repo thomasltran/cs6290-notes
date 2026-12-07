@@ -71,6 +71,7 @@ The larger the pipeline, the greater the penalty, especially when the branches a
 
 <img src="./png/Lesson4Notes-image-6.png" alt="alt text" width="600" />
 
+- x or 1 is the baseline cpi
 
 There is a lot of waste from a misprediction, especially if it is a deep and/or wide pipeline.
 
@@ -117,15 +118,22 @@ The Branch target buffer holds the target PC, it is indexed by PC number.
 <img src="./png/Lesson4Notes-image-11.png" alt="alt text" width="600" />
 
 - need to be word aligned, so take the next 10 LSB that are diff
-- `0x2C3`
+- need 10 bits to index into 1024
+  - all addr even and divisible by 4 (multiple of 4, hence 00)
+  - if doing xxx00, only using every 4th entry (256 entries from 1024 is a waste)
+    - so, use lsb from xxx|00 instead of xxx00 since it's always 00 for word alignment
+      - only 8 out of 10 lsb bits would vary bc 00 for 4 multiples, 2^8 = 256
+- convert to hex for `0x2C3`
 
 <img src="./png/Lesson4Notes-image-12.png" alt="alt text" width="600" />
 
 <img src="./png/Lesson4Notes-image-13.png" alt="alt text" width="289" />
 
+
 ## Direction Prediction
 
 Use a Branch History Table (BHT) to first determine if the branch is taken (1, write dest addr to BTB) or not taken (0, increment PC).
+- if mispred, update bht to 1 and update target addr into btb for next time
 
 <img src="./png/Lesson4Notes-image-14.png" alt="alt text" width="600" />
 
@@ -148,6 +156,7 @@ Use LSB that are not the same for the entries. Every instr incrementing by 4, lo
 <img src="./png/Lesson4Notes-image-16.png" alt="alt text" width="600" />
 
 BTB only accessed if BHT says this instr is taken branch, otherwise just increment the PC.
+- perfect pred for bht
 
 <img src="./png/Lesson4Notes-image-17.png" alt="alt text" width="600" />
 
@@ -157,6 +166,8 @@ BTB 4 entries = 2 bits, but not the ones that are always the same.
 
 BEQ no misprediction the first time since we don't take. B Loop is taken, so misprediction the first time, then the BHT entry is updated.
 The last time BEQ is taken, so misprediction there.
+
+- bht no longer perfect pred here
 
 <img src="./png/Lesson4Notes-image-19.png" alt="alt text" width="600" />
 
@@ -272,43 +283,62 @@ For NT, CNT1 SN CNT2 ST, only using 2 entries.
 The cost of adding counters to each entry in the BHT can become prohibitive. Sharing counters between entries is a good alternative since most of the counters are not used.
 
 - An N-bit History Predictor will predict all patterns/histories of length <= N+1
+  - 2^N counters per entry, only about N counters used
 - An N-bit History Predictor will cost N + 2*2^N per entry, with most of the counters wasted.
-- 2^N counters per entry, only about N counters used
+- 2^n is each combo the N bits of history can express as a counter, each counter 2 bits
+- Number of counters needed = Length of the repeating pattern
 
 <img src="./png/Lesson4Notes-image-30.png" alt="alt text" width="600" />
 
-Need at least 1 entry per branch. 8 times in the loop, 9th time jumps out = length 9 pattern. 2^(num of bit history) is the num of counters.
+- Need at least 1 entry per branch (4 branches, bht indexed by instr pc).
+- 8 times in the loop, 9th time jumps out = length 9 pattern (9 counters needed).
+- 2^(num of bit history) is the num of counters.
 
 <img src="./png/Lesson4Notes-image-31.png" alt="alt text" width="600" />
 
 Idea: share 2 BCs between entries.
 
-Use a Pattern History Table (PST) to reduce the cost of the predictor.
+Use a Pattern History Table (PHT) to reduce the cost of the predictor.
 - A pattern of 2 uses two counters, which means two entries in the BHT.
 - A pattern of 16 uses 16 counters (16 entries in the BHT).
+  - instead of the 2^N counters for each BHT entry![alt text](image.png)![alt text](image-1.png)
 
 Index PC, keep history bits as entries in PHT, combine history bits (xor) with PC, index into BHT whose entries just single 2 BC (T or N)
 - 11 bits of PC, index into PHT, ex: 11 bits of history. 2 bits for counters.
+  - pht size: 2^11 entries * 11
+  - bht size: 2^11 entries * 2
+    - PHT indexed directly by PC (private history per branch)
+    - BHT indexed by (PC XOR PHT history) to pick a counter from shared pool
+    - shared 2 bc for same entries
+- avoid wasted counters
+
 
 <img src="./png/Lesson4Notes-image-32.png" alt="alt text" width="600" />
 
 TTTT/NNNN always taken, uses only 1 counter (11 bit history + 2 bit counter).
 - Some branches might overlap with which counter to use, branches that need more counters get them
+  - middle vals are xor addrs generated, 16 * H patterns
 
 <img src="./png/Lesson4Notes-image-33.png" alt="alt text" width="600" />
 
 ## PShare
 
-- PShare = Private history, shared counters - good for small loops and predictable short patterns (TN).
+- PShare = Private history, shared counters - good for small loops and predictable short patterns (TN); PHT.
+  - tracks each branch's own history separately
 - GShare = Global history and shared counters - good for correlated branches (branches whose decisions related to other branches in pgrm).
+  - single global history for predicting all branches
+  - every branch decision regardless of pc here
+
+<img src="./png/Lesson4Notes-image-42.png" alt="alt text" width="327" />
 
 <img src="./png/Lesson4Notes-image-34.png" alt="alt text" width="395" />
 
+- min history size so that all branches in the loop are predicted accurately
 - BEQ R1 single misprediction on exit.
 - BEQ R2
-  - NT, T, T, N, N, T
-  - Need history for even/odd
+  - Need history for even/odd; 1 bit pshare for length 2 history
 - B Loop any history works.
+- all 3 branches write to same history reg for gshare
 
 <img src="./png/Lesson4Notes-image-35.png" alt="alt text" width="600" />
 
@@ -325,6 +355,7 @@ A tournament predictor can predict which predictor has the better prediction.
 
 Use PC to index into both GSHARE/PSHARE, and META-PREDICTOR (2BC) telling which of the two is more accurate for the branch.
 - META-PREDICTOR trained on how well the two predictors are doing (counting up/down to choose which predictor to use)
+- 00 01 gshare, 10 11 pshare; count after based on res
 
 | GShare | PShare | MetaPredictor |
 |---|---|---|
@@ -342,10 +373,15 @@ While a tournament predictor combines 2 good predictors, a hierarchical predicto
 - Don't need good predictors for easily predictable branches
 
 In a tournament predictor both predictors are updated with every prediction.
+
 With a hierarchical predictor the good predictor is only updated when the okay predictor is incorrect, okay predictor updated on each decision.
 
-Local/Global has the history array + 2 BC. Global has a tag array that says if branch was predicted there, if not, use the Local tag array that says if predictor should be predicted there, otherwise result of 2BC.
-- Tag array is some bits of the PC/branch addr to index, some bits indexed in Local/Global to find history
+- Local/Global has the history array + 2 BC. 
+- Global has a tag array that says if branch was predicted there
+- if not, use the Local tag array that says if predictor should be predicted there
+- otherwise result of 2BC.
+
+Tag array is some bits of the PC/branch addr to index, some bits indexed in Local/Global to find history
 
 If 2BC mispredicted, insert into Local, if Local mispredicted insert into Global.
 Most simple cases in 2BC, saves space in Local/Global for complex cases.
@@ -366,12 +402,12 @@ JUMP, CALL.
 - Direction (always taken, even simplest predictor works)
 - BTB fine, either jump to label or target
 
-If a branch is taken, the return address must be predicted. There are different types of branches:
+If a branch is taken, the target address must be predicted. There are different types of branches:
 
-- Conditional branches: the BTB will work for predicting RAS
-- Unconditional branches: the BTB will work for predicting RAS
-- Function Returns: use a RAS predictor
-  - Function called from diff places, not just from the same place typically (RET instr jumps to place it was called from); use RAS
+- Conditional branches: the BTB works fine for predicting target address (target is always the same)
+- Unconditional branches (JUMP, CALL): the BTB works fine for predicting target address (target is always the same)
+- Function Returns (RET): use a RAS (Return Address Stack) to predict the return target
+
 
 RAS - a small hardware stack that is dedicated to storing the return addresses for functions.
 - Func call, push RET addr to RAS and move ptr
@@ -386,8 +422,8 @@ When the RAS is full, use the wrap around the approach for replacement.
 
 
 Wrap around is better. 
-Don't push spending entries just for long term things, just so it can use when RET from large func.
-Wrap around would correctly predict many small funcs, in return for incorrectly predicting the RET for the large func. Choose which one gives more correct predictions.
+- Don't push spending entries just for long term things, just so it can use when RET from large func.
+- Wrap around would correctly predict many small funcs, in return for incorrectly predicting the RET for the large func. Choose which one gives more correct predictions.
 
 <img src="./png/Lesson4Notes-image-40.png" alt="alt text" width="600" />
 
@@ -397,7 +433,7 @@ The return instruction needs to be identified before decoding. There are two way
 
 Use a predictor or predecoding to determine when an instruction is a RET.
 
-Using RET while FETCH, not decoded yet.
+RET in FETCH not decoded yet.
 
 Using predictor to check if instr is RET or not
   - Accurate

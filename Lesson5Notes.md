@@ -72,9 +72,9 @@ To convert if-then-else statements use Conditional Instructions. Conditional ins
 3. more registers are needed
     - results from both paths (?)
 4. more instructions are executed
-    - both paths
+    - instr from both paths
     - movc to select actual results (?)
-- ?: get rid by changing ISA to make every instr conditional = full prediction
+- ?: get rid by changing ISA to make every instr conditional = full predication
 
 (#3 and #4 require extensive hardware support to achieve full predication)
 

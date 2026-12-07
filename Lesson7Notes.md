@@ -288,7 +288,7 @@ These need to obeyed or eliminated by;
 
 <img src="./png/Lesson7Notes-image-23.png" alt="alt text" width="600" />
 
-      - writes in cycle 12, overwrite F.6 with -12.1 in RF and clear in RAT, clear RS
+- writes in cycle 12, overwrite F.6 with -12.1 in RF and clear in RAT, clear RS
 
 <img src="./png/Lesson7Notes-image-24.png" alt="alt text" width="600" />
 

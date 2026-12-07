@@ -182,6 +182,7 @@ After unrolling once and scheduling: 3500 cycles / 1000 original iterations
 
 After unrolling and scheduling the instruction order is:
 
+```
 Loop:
 
 LW R1,0(R2)
@@ -191,6 +192,7 @@ ADD R3,R3,R1
 ADDI R2,R2,8
 ADD R3,R3,R8
 BNE R2,R4,Loop
+```
 
 The loop after scheduling looks like this, with six instructions per (new) iteration. Note that the first ADD stalls for one cycle waiting for the first load, so it takes seven cycles to execute these six instructions.
 

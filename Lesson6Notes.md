@@ -79,7 +79,10 @@ The processor uses physical registers to rename the registers in the program to 
 
 The RAT is a table that stores the location for the data that would go in an architectural register. This will eliminate name dependencies.
 
-- 0 for r0, 1 for r1...
+<img src="./png/Lesson6Notes-image-14.png" alt="alt text" width="322" />
+
+- currently r* regs can be found in p* regs via the rat
+  - 0 for r0, 1 for r1...
 - fetch -> decodes -> rewrites, for all regs instr needs to read lookup in RAT
     - put result in some new place, not R1, change P1 -> P17 (bc reg getting modified)
 - any R4 dependence on the SUB instr gets from P18, any for the last ADD instr gets from P21
@@ -169,4 +172,4 @@ For IPC:
 
 Therefore if the processor is wide-issue (capable of issuing 4 or more instructions at a time), it should also be out-of-order.
 - benefit from finding instr instead of stopping on deps
-It should also be able to eliminate false dependencies and reorder instructions.
+- It should also be able to eliminate false dependencies and reorder instructions.

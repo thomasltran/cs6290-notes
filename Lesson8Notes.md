@@ -118,6 +118,7 @@ This method is not a high performance solution.
     - if r2 + 4 = r3 +0, load should've waited for instr 2/3
 
 - when instr sent to mem and when we get res from mem if load/store in order
+    - load store raw, does 0(r3) == 4(r2)?
 
 <img src="./png/Lesson8Notes-image-5.png" alt="alt text" width="600" />
 

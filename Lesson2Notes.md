@@ -71,6 +71,15 @@ If Speedup is compared to Speedup; the Geometric mean, NOT the average, must be 
 - Geometric mean of speedups (1.456): Use to compare relative performance, giving each program equal weight regardless of how long it takes to run.
 - Never use the arithmetic mean on speedup ratios (1.63), as it skews the results and changes depending on which machine is chosen as the baseline.
 
+- don't compute individual speedups then avg
+- should compute individual execution time then find speedup using avg
+    - Use the geometric mean when you care about how well a computer performs across different kinds of tasks, rather than how long a single giant batch of tasks takes (1.5).
+
+<img src="./png/Lesson2Notes-image-12.png" alt="alt text" width="600" />
+
+- speedup of x over y = latency y / x
+    - geo mean of y / x
+
 ## Iron Law of Performance
 
 The Iron Law of Performance is:
@@ -103,6 +112,7 @@ Used for measuring speedup when only a fraction of the system is improved.
     Speedup = 1 / ((1 - Frac of Enhancement) + (Frac Enhancement / Speedup Enhancement))
 
 Frac of Enhancement = % of original execution time that is affected by enhancement.
+Speedup enhancement is the actual ratio it's sped up by
 
 Use Iron Law to plug in and find execution time.
 
