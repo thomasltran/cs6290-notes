@@ -143,7 +143,7 @@ Structural dependencies do not apply to ILP because ILP is based on a perfect pr
 For ILP and control dependencies, again assume a perfect processor, this time with perfect branch prediction.
 - assume perfect same cycle branch prediction
 - assume we know branch is taken, goes to Label, since the beginning of the programming although it has ctrl dep from prediction
-  - no impact as far as delaying instr following it (i.e. the instr after the Label MUL)
+  - no impact as far as delaying instr following it (i.e. the instr after the Label MUL); 4/3
 
 <img src="./png/Lesson6Notes-image-10.png" alt="alt text" width="600" />
 

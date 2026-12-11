@@ -97,6 +97,7 @@ Predication bits need to be added to every instruction. These bits tell the proc
 - if conversion 3 instr: 3 * 0.5 = 1.5 cycles
 - prediction 3 or 2 instr, say 2.5 instr on avg: 2.5 * 0.5 = 1.25 cycles (without misprediction)
 - if/prediction performs equally if the misprediction cost is 1.5 - 1.25 = 0.25 cycles/branch; if incurs 0.25 more cycles if perfect prediction
+  - and 1.25 + 0.25 = 1.5 so it ties with if-conversion if the miss rate * miss penalty = 0.25
 - find misprediction rate where the 10 cycle penalty balances out to 0.25 cycles/branch
     - 10 cycles/misprediction * x = 0.25 cycles/branch = 1/40 or 0.025 mispredictions per branches
 
